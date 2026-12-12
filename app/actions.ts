@@ -1,9 +1,8 @@
 "use server";
 
-import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createSession, destroySession, requireUser } from "@/lib/auth";
+import { clearCurrentUser, requireUser, setCurrentUser } from "@/lib/auth";
 import { one, query } from "@/lib/db";
 import {
   BRAND_STATUS,
@@ -25,49 +24,31 @@ const handle = (v: string) => (v && !v.startsWith("@") ? `@${v}` : v);
 // Muss zu BRAND_KEY_SQL in lib/queries.ts passen.
 const brandKey =(name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
 
-// ---------- Login / Registrierung ----------
+// ---------- Profil wählen (kein Passwort in V1) ----------
 
-export async function register(_: FormState, fd: FormData): Promise<FormState> {
-  const name = str(fd, "name", 80);
-  const email = str(fd, "email", 200).toLowerCase();
-  const password = String(fd.get("password") ?? "");
+export async function pickProfile(fd: FormData) {
+  const id = Number(fd.get("id"));
+  const user = await one<{ id: number }>("select id from users where id = $1", [id]);
+  if (!user) redirect("/start");
+  await setCurrentUser(user.id);
+  redirect("/");
+}
+
+export async function createProfile(_: FormState, fd: FormData): Promise<FormState> {
+  const name = str(fd, "name", 60);
   const team = str(fd, "team");
-  const invite = str(fd, "invite");
-
-  const values = { name, email, team, invite };
-  const err = (error: string): FormState => ({ error, values });
-  const expected = process.env.INVITE_CODE;
-  if (!expected) return err("Registrierung ist noch nicht freigeschaltet (INVITE_CODE fehlt).");
-  if (invite !== expected) return err("Der Einladungscode stimmt nicht.");
-  if (!name || !email.includes("@")) return err("Bitte Name und gültige E-Mail angeben.");
-  if (password.length < 8) return err("Das Passwort braucht mindestens 8 Zeichen.");
-  if (!TEAMS.some((t) => t.id === team)) return err("Bitte ein Team auswählen.");
-
-  const exists = await one("select id from users where email = $1", [email]);
-  if (exists) return err("Für diese E-Mail gibt es schon ein Konto – bitte einloggen.");
-
-  const user = await one<{ id: number }>(
-    "insert into users (name, email, password_hash, team) values ($1,$2,$3,$4) returning id",
-    [name, email, await bcrypt.hash(password, 10), team],
-  );
-  await createSession(user!.id);
+  if (name.length < 2) return { error: "Bitte gib deinen Namen ein.", values: { name, team } };
+  if (!TEAMS.some((t) => t.id === team)) return { error: "Bitte wähle dein Team.", values: { name, team } };
+  const exists = await one("select id from users where lower(name) = lower($1)", [name]);
+  if (exists) return { error: "Diesen Namen gibt es schon – wähle ihn oben aus.", values: { name, team } };
+  const user = await one<{ id: number }>("insert into users (name, team) values ($1,$2) returning id", [name, team]);
+  await setCurrentUser(user!.id);
   redirect("/");
 }
 
-export async function login(_: FormState, fd: FormData): Promise<FormState> {
-  const email = str(fd, "email", 200).toLowerCase();
-  const password = String(fd.get("password") ?? "");
-  const user = await one<{ id: number; password_hash: string }>("select id, password_hash from users where email = $1", [email]);
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-    return { error: "E-Mail oder Passwort ist falsch.", values: { email } };
-  }
-  await createSession(user.id);
-  redirect("/");
-}
-
-export async function logout() {
-  await destroySession();
-  redirect("/login");
+export async function switchProfile() {
+  await clearCurrentUser();
+  redirect("/start");
 }
 
 // ---------- Funde ----------

@@ -10,8 +10,6 @@ const SCHEMA = `
 create table if not exists users (
   id serial primary key,
   name text not null,
-  email text not null unique,
-  password_hash text not null,
   team text not null default 'artist',
   created_at timestamptz not null default now()
 );

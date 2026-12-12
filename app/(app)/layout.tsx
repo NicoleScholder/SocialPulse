@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { myStats, weeklyLeaderboard } from "@/lib/game";
-import { logout } from "@/app/actions";
+import { switchProfile } from "@/app/actions";
 import { Logo } from "@/components/Logo";
 import { NavLinks } from "./NavLinks";
 
@@ -52,7 +52,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         <div className="me-row">
           <span>{user.name}</span>
-          <form action={logout}><button className="linkbtn">Abmelden</button></form>
+          <form action={switchProfile}><button className="linkbtn">Nicht du? Wechseln</button></form>
         </div>
       </aside>
       <main className="main">{children}</main>

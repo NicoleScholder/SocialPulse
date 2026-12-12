@@ -9,7 +9,7 @@ const fail = (status: number, error: string) => NextResponse.json({ error }, { s
 
 export async function POST(req: Request) {
   const user = await getUser();
-  if (!user) return fail(401, "Bitte melde dich erneut an.");
+  if (!user) return fail(401, "Bitte wähle zuerst deinen Namen.");
   if (!aiEnabled()) return fail(503, "Die KI ist noch nicht eingerichtet – bitte die Felder manuell ausfüllen.");
 
   const form = await req.formData().catch(() => null);
@@ -20,14 +20,22 @@ export async function POST(req: Request) {
   if (!IMAGE_TYPES.includes(file.type)) return fail(400, "Nur PNG, JPG, WebP oder GIF.");
   if (file.size > MAX_IMAGE_BYTES) return fail(400, "Der Screenshot ist zu groß (max. 3 MB).");
 
-  const limit = Number(process.env.AI_DAILY_LIMIT || 30);
+  // Kostenbremse: Limit pro Person UND fürs ganze Team pro Tag.
+  const limit = Number(process.env.AI_DAILY_LIMIT || 15);
+  const teamLimit = Number(process.env.AI_TEAM_DAILY_LIMIT || 40);
+  const today = await one<{ n: number }>(
+    "select coalesce(sum(count), 0)::int as n from ai_usage where day = (now() at time zone 'Europe/Berlin')::date",
+  );
+  if ((today?.n ?? 0) >= teamLimit) {
+    return fail(429, `Das Team hat das KI-Tageslimit (${teamLimit}) erreicht. Bitte manuell ausfüllen – morgen geht's wieder.`);
+  }
   const usage = await one<{ count: number }>(
     `insert into ai_usage (user_id, day, count) values ($1, (now() at time zone 'Europe/Berlin')::date, 1)
      on conflict (user_id, day) do update set count = ai_usage.count + 1 returning count`,
     [user.id],
   );
   if ((usage?.count ?? 0) > limit) {
-    return fail(429, `Tageslimit für KI-Analysen erreicht (${limit}). Bitte manuell ausfüllen – morgen geht's wieder.`);
+    return fail(429, `Dein KI-Tageslimit ist erreicht (${limit}). Bitte manuell ausfüllen – morgen geht's wieder.`);
   }
 
   try {

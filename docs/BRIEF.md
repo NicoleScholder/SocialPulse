@@ -19,7 +19,7 @@ Belegt sind bisher nur die Erfahrung aus dem Team und der Steckbrief. Unbestäti
 - ❌ **Verwerfen:** Es wird kaum eingetragen, und niemand sieht einen klaren Nutzen.
 
 ## 4. Lösung (MVP)
-- Login mit Einladungscode, Erfassen von **Trend / Influencer / Kooperation** mit Screenshot und KI-Vorausfüllung. Das Formular funktioniert auch ohne KI.
+- **Kein Login** (Änderung 12.12.): Beim ersten Besuch wählt man seinen Namen, ohne Passwort. Wer den Link hat, hat Zugriff. KI-Tageslimit zusätzlich fürs ganze Team. Erfassen von **Trend / Influencer / Kooperation** mit Screenshot und KI-Vorausfüllung. Das Formular funktioniert auch ohne KI.
 - Plattformen: Instagram, TikTok, YouTube, Snapchat (Mehrfachauswahl, überall filterbar).
 - Dashboard Artist Management, Dashboard Partnerships, Suche über alle Funde.
 - Leichte Gamification: Punkte, Streak, Tagesziel, Wochen-Rangliste.
@@ -41,7 +41,7 @@ Next.js + Postgres auf Railway, automatisch aus GitHub ausgerollt. Claude API f�
 Automatisches Social-Media-Screening oder Scraping · echte Statistiken über Plattform-Schnittstellen · eigene Rollen für Influencer und C-Level · native Apps, Push, Slack/CRM · starke Gamification (Levels, Abzeichen) · mehrere Sprachen.
 
 ## 10. Definition of Done
-- [x] Login nur mit Einladungscode
+- [x] Profilwahl ohne Passwort (Login bewusst weggelassen)
 - [x] Erfassen aller drei Typen in unter 1 Minute, mit Screenshot (Drag & Drop, ⌘V)
 - [x] KI-Vorausfüllung vorbereitet, manuell geht es immer (live erst mit API-Schlüssel testbar)
 - [x] Beide Dashboards mit Plattform-Filter

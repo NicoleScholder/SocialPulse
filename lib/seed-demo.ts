@@ -1,24 +1,20 @@
-import bcrypt from "bcryptjs";
-
 // ERFUNDENE Demo-Daten – nur für die lokale Entwicklung (SEED_DEMO=1, ohne DATABASE_URL).
 // Alle Personen, Creator und Marken hier sind ausgedacht.
-// Demo-Login: lena@socialpulse.test / demo-passwort
 type Q = (text: string, params: unknown[]) => Promise<Record<string, any>[]>;
 
 export async function seedDemo(query: Q) {
   const [{ n }] = await query("select count(*)::int as n from users", []);
   if (n > 0) return;
 
-  const hash = await bcrypt.hash("demo-passwort", 10);
   const people = [
-    ["Lena Demo", "lena@socialpulse.test", "artist"],
-    ["Tom Beispiel", "tom@socialpulse.test", "partnerships"],
-    ["Mia Muster", "mia@socialpulse.test", "artist"],
-    ["Jonas Test", "jonas@socialpulse.test", "partnerships"],
+    ["Lena Demo", "artist"],
+    ["Tom Beispiel", "partnerships"],
+    ["Mia Muster", "artist"],
+    ["Jonas Test", "partnerships"],
   ];
   const ids: number[] = [];
-  for (const [name, email, team] of people) {
-    const [u] = await query("insert into users (name, email, password_hash, team) values ($1,$2,$3,$4) returning id", [name, email, hash, team]);
+  for (const [name, team] of people) {
+    const [u] = await query("insert into users (name, team) values ($1,$2) returning id", [name, team]);
     ids.push(u.id);
   }
 

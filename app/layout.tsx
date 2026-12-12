@@ -7,6 +7,7 @@ const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"]
 export const metadata: Metadata = {
   title: "SocialPulse · LABS MGMT",
   description: "Trends, Influencer und Kooperationen auf einen Blick – für das Team von LABS MGMT.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
