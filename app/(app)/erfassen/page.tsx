@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { aiEnabled } from "@/lib/ai";
 import { ENTRY_TYPE_IDS, type EntryType } from "@/lib/constants";
+import { PageHead } from "@/components/glass";
 import { EntryForm } from "./EntryForm";
 
 export default async function CapturePage({ searchParams }: { searchParams: Promise<{ typ?: string }> }) {
@@ -15,12 +16,10 @@ export default async function CapturePage({ searchParams }: { searchParams: Prom
   );
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Fund erfassen</h1>
-          <p className="muted">Screenshot rein, KI füllt vor, kurz prüfen, speichern – fertig. Jeder Fund bringt Punkte.</p>
-        </div>
-      </div>
+      <PageHead
+        title="Fund erfassen"
+        lead="Screenshot rein, KI füllt vor, kurz prüfen, speichern – fertig. Jeder Fund bringt Punkte."
+      />
       <EntryForm initialType={initialType} talents={talents} aiOn={aiEnabled()} />
     </>
   );

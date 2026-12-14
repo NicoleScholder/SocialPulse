@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 
-// Dropdown, das beim Ändern sofort speichert.
+// Pop-up-Button im iOS-Stil, der beim Ändern sofort speichert.
 export function StatusSelect({
   action, hidden, value, options, ariaLabel,
 }: {
@@ -15,10 +15,10 @@ export function StatusSelect({
   const [pending, start] = useTransition();
   return (
     <select
+      className="pop-select"
       aria-label={ariaLabel}
       defaultValue={value}
       disabled={pending}
-      style={{ padding: "5px 8px", fontSize: 13, width: "auto" }}
       onChange={(e) => {
         const fd = new FormData();
         for (const [k, v] of Object.entries(hidden)) fd.set(k, String(v));
